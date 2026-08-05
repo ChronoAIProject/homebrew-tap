@@ -1,8 +1,8 @@
 class GhApp < Formula
   desc "Repository-scoped GitHub App credential resolver for gh and HTTPS Git"
   homepage "https://github.com/ChronoAIProject/gh-app"
-  url "https://github.com/ChronoAIProject/gh-app/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "de9cbbc7de7798f84cf0f3bbb0fb4fd33bbf0d8e051a52ae3f447c4d94118b51"
+  url "https://github.com/ChronoAIProject/gh-app/archive/refs/tags/v0.1.1.tar.gz"
+  sha256 "45e45474fef6d437d28df9c75fd113253118503a334b24f3b42dea852059b241"
   license "MIT"
   head "https://github.com/ChronoAIProject/gh-app.git", branch: "main"
 
