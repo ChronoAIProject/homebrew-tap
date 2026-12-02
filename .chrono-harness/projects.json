@@ -1,0 +1,128 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "owners": [
+    "host",
+    "installer",
+    "host-installation",
+    "gh-app-formula",
+    "gh-app-formula-test"
+  ],
+  "projects": [],
+  "scripts": [
+    {
+      "id": "installer",
+      "language": "sh",
+      "path": ".chrono-harness/install-tools.sh",
+      "test_script": "host-installation",
+      "actions": {
+        "install": {
+          "operation": "install.host",
+          "tool": "mise",
+          "argv": [
+            "run",
+            "harness-setup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "host-installation",
+      "language": "sh",
+      "path": ".chrono-harness/check-installation.sh",
+      "tests_for": "installer",
+      "actions": {
+        "execute": {
+          "operation": "verify.host-installation",
+          "tool": "sh",
+          "argv": [
+            ".chrono-harness/check-installation.sh"
+          ]
+        },
+        "verify-adapters": {
+          "operation": "verify.host-adapters",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.host-adapters.rlib,dep-info={operation_state}/verify.host-adapters.rlib.d",
+            ".chrono-harness/ci/host_adapters.rs",
+            "-o",
+            "{operation_state}/verify.host-adapters.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        }
+      }
+    },
+    {
+      "id": "gh-app-formula",
+      "language": "ruby",
+      "path": "Formula/gh-app.rb",
+      "test_script": "gh-app-formula-test",
+      "actions": {
+        "install": {
+          "operation": "install.gh-app",
+          "tool": "brew",
+          "argv": [
+            "install",
+            "ChronoAIProject/tap/gh-app"
+          ]
+        },
+        "test-installed": {
+          "operation": "test.installed-gh-app",
+          "tool": "brew",
+          "argv": [
+            "test",
+            "ChronoAIProject/tap/gh-app"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gh-app-formula-test",
+      "language": "ruby",
+      "path": ".chrono-harness/ci/check-formula.rb",
+      "tests_for": "gh-app-formula",
+      "actions": {
+        "execute": {
+          "operation": "test.gh-app-formula",
+          "tool": "ruby",
+          "argv": [
+            ".chrono-harness/ci/check-formula.rb"
+          ]
+        },
+        "verify": {
+          "operation": "verify.gh-app-formula",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.gh-app-formula.rlib,dep-info={operation_state}/verify.gh-app-formula.rlib.d",
+            ".chrono-harness/ci/formula_contract.rs",
+            "-o",
+            "{operation_state}/verify.gh-app-formula.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        }
+      }
+    }
+  ]
+}
